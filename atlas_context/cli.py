@@ -5,6 +5,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from .discovery import discover, read_config
 from .graph import Graph, ingest
 
 
@@ -41,6 +42,9 @@ def main():
         p = sub.add_parser(cmd, help='replace a source snapshot')
         p.add_argument('source')
         p.add_argument('file', nargs='?', default='-')
+    p = sub.add_parser('discover-mcp', help='emit names-only facts from an explicit JSON MCP config')
+    p.add_argument('harness', help='unique Atlas agent identifier component for this client or profile')
+    p.add_argument('file', help='JSON config file, or - for stdin')
     for cmd in ('impact', 'deps', 'search', 'sources'):
         p = sub.add_parser(cmd)
         p.add_argument('--at', type=int, help='global revision')
@@ -58,6 +62,16 @@ def main():
             data = json.loads(raw)
             a.db.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             result = ingest(a.db, a.cmd, a.source, data)
+        elif a.cmd == 'discover-mcp':
+            try:
+                if a.file == '-':
+                    data = read_config(sys.stdin.buffer)
+                else:
+                    with Path(a.file).open('rb') as stream:
+                        data = read_config(stream)
+            except OSError:
+                raise ValueError('could not read MCP config') from None
+            result = discover(a.harness, data)
         else:
             graph = Graph(a.db, getattr(a, 'at', None))
             if a.cmd == 'serve':

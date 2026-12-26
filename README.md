@@ -46,6 +46,18 @@ printf '%s' '{"facts":[["agent:support","depends_on","svc:shop/api"]]}' | atlas 
 atlas impact svc:shop/api
 ```
 
+For a JSON client config with a top-level `mcpServers` object, project the registered server aliases explicitly:
+
+```sh
+atlas discover-mcp support examples/mcp.json
+atlas discover-mcp support examples/mcp.json | atlas facts support-mcp
+atlas deps agent:support --depth 1
+```
+
+`discover-mcp HARNESS FILE` reads only the file you name (or stdin if you pass `-`); it never scans home directories, starts servers, makes requests or opens the Atlas database. It emits a facts snapshot of `agent:HARNESS → mcp:HARNESS/ALIAS` declarations. Use a distinct harness ID for each client or profile: the same alias in two clients need not point to the same server. This is an inventory of aliases, not a list of available MCP tools or a claim that a server is running. Link an alias to a shared tool or service separately if you know the dependency.
+
+The input must be UTF-8 JSON up to 1 MiB, with unique object keys and an object per server. `"disabled": true` entries are omitted; non-boolean flags are rejected. Other server values, including commands, arguments, URLs, headers and environment, are not copied into the facts. An empty object emits `{"facts":[]}`. Only pipe a successful snapshot into ingest; if your shell supports `pipefail`, enable it in automation so an upstream failure is visible. Treat alias names and the resulting facts as local inventory; never put secrets in names. YAML, TOML and client-specific formats with a different layout are not read by this command.
+
 - IDs are case-sensitive `type:identifier`. Use `svc:project/service` for Compose. A link points from consumer to dependency. Only `depends_on` is supported. References count as known even without a service declaration.
 - Refresh by repeating the import. Each source replaces only its own claims in a SQLite transaction. An unchanged snapshot updates its check time without creating a revision. `{"facts":[]}` clears a facts source from the current view. Old snapshots remain on disk.
 - `atlas sources` reports latest revisions and UTC check times. `atlas impact svc:shop/api --at 1` reconstructs the graph after global revision 1. Check times reflect the last validation of that version, not historical event times.

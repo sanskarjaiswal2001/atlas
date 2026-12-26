@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "catalog": {"url": "https://catalog.example.invalid/mcp"},
+    "preview": {"command": "demo-mcp-server", "args": ["--preview"], "disabled": true}
+  }
+}
