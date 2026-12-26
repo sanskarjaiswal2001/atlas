@@ -1,0 +1,58 @@
+[
+  [
+    "What would be affected if the db stopped?",
+    "What could be impacted if db stopped?",
+    "What might break if db stopped?",
+    "What could go wrong if db stopped?",
+    "What would be disrupted if db stopped?"
+  ],
+  [
+    "What services have a direct dependency on db?",
+    "Which services directly depend on db?",
+    "Name the services that are directly dependent on db.",
+    "What are the direct dependents of db?",
+    "List any services whose dependency on db is direct."
+  ],
+  [
+    "What are all the requirements of planner, both direct and transitive?",
+    "What does planner depend on, including all indirect dependencies?",
+    "List everything planner needs, following all dependency chains.",
+    "What are the complete dependencies of planner, direct and indirect alike?",
+    "Including transitive dependencies, what does planner require?"
+  ],
+  [
+    "What is required immediately by the daily job?",
+    "What does the daily job directly depend on?",
+    "What is the daily job directly in need of?",
+    "What does the daily job require right away?",
+    "What is directly needed for the daily job?"
+  ],
+  [
+    "Which operators depend on cache, whether directly or transitively?",
+    "What are the operators that rely on cache, including through indirect dependencies?",
+    "Name the operators that have a reliance on cache, directly or indirectly.",
+    "Which operators are dependent on cache, even by way of transitive relationships?",
+    "Identify the operators that use cache, either directly or via an indirect path."
+  ],
+  [
+    "What are the transitive upstream dependencies of worker?",
+    "Which nodes are transitively upstream from worker?",
+    "What is the transitive upstream set for worker?",
+    "Tracing upstream from worker transitively, what nodes are found?",
+    "What nodes does worker transitively depend on upstream?"
+  ],
+  [
+    "What is dependent on metrics?",
+    "Which things rely on metrics?",
+    "What has a dependency on metrics?",
+    "What relies upon metrics?",
+    "What is contingent on metrics?"
+  ],
+  [
+    "Which parties depend on the missing service billing?",
+    "Who is reliant upon the missing service billing?",
+    "Which entities rely on the missing service billing?",
+    "Who depends on the missing service billing?",
+    "Which actors are dependent on the missing service billing?"
+  ]
+]

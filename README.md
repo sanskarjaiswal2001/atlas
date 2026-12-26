@@ -80,9 +80,11 @@ The database must exist. `search`, `impact` and `deps` use SQLite read-only mode
 ```sh
 python -m unittest discover -s tests -v
 # Optional: local OpenAI-compatible endpoint, synthetic prompts only
-python -m evals.routing --port 8080 --model my-local-model
+python -m evals.routing --port 8080 --model my-local-model --suite all
 ```
 
-The stdio integration test needs the MCP extra. The evaluation asks a model to select direction, ID and depth or abstain. It checks the selection and the IDs returned by the real graph. It does not evaluate free-form answers or autonomous remediation. With `huihui-qwen4-35b`, consecutive runs scored 7/8 and 8/8. The miss was direct versus transitive scope on an isolated service, not a different set of affected entities. This is a smoke test, not a general accuracy estimate.
+The stdio integration test needs the MCP extra. Run the optional evaluator from the checkout; Atlas itself does not call a model. `smoke` runs the eight original questions, `fixed` runs 40 frozen paraphrases of those questions, and `heldout` tests a separate synthetic inventory with shared aliases, isolated services and explicit hop limits. The score checks the exact direction, ID and depth (or explicit abstention), then the exact returned IDs and traversal limits in the actual graph. A malformed model response fails the case; it is not counted as abstention.
+
+The evaluator looks for one literal ID, qualified name or unique alias before sending a request to loopback. Unknown or colliding aliases and invalid literal hop limits abstain locally; direction and phrasing such as “immediately” still depend on the model. It may also abstain on a question that mentions a second entity only as context. These are synthetic routing checks, not a general accuracy or safety estimate.
 
 **Scope:** declared links only. Atlas does not observe traffic, infer undeclared dependencies, track runtime health or guarantee an outage. Compose conditions and optionality are not modelled. Failed refreshes leave previous data in place. Inspect timestamps and confirm live state independently.
