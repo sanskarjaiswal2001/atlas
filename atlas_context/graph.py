@@ -1,0 +1,132 @@
+"""Single-file inventory: immutable revisions, one current view per source."""
+import json
+import re
+import sqlite3
+from collections import defaultdict, deque
+from contextlib import closing
+from pathlib import Path
+
+
+def name(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}', value):
+        raise ValueError('invalid source or service name')
+    return value
+
+
+def entity(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,31}:[A-Za-z0-9_][A-Za-z0-9_./-]{0,256}', value):
+        raise ValueError('expected type:identifier')
+    return value
+
+
+def project(kind, key, data):
+    name(key)
+    nodes, edges = set(), set()
+    if not isinstance(data, dict):
+        raise ValueError('expected a JSON object')
+    if kind == 'compose':
+        services = data.get('services')
+        if not isinstance(services, dict) or not services:
+            raise ValueError('expected nonempty services object')
+
+        def ref(service):
+            return f'svc:{key}/{name(service)}'
+
+        for service, spec in services.items():
+            nodes.add(ref(service))
+            if not isinstance(spec, dict):
+                raise ValueError('invalid service')
+            deps = spec.get('depends_on', [])
+            if not isinstance(deps, (list, dict)):
+                raise ValueError('invalid depends_on')
+            for dep in deps:
+                target = ref(dep)
+                if dep not in services:
+                    raise ValueError('undeclared dependency')
+                edges.add((ref(service), target))
+    elif kind == 'facts':
+        if set(data) != {'facts'} or not isinstance(data['facts'], list):
+            raise ValueError('expected facts array')
+        for row in data['facts']:
+            if not isinstance(row, list) or len(row) != 3 or row[1] != 'depends_on':
+                raise ValueError('expected [subject, depends_on, object]')
+            left, right = entity(row[0]), entity(row[2])
+            nodes.update((left, right))
+            edges.add((left, right))
+    else:
+        raise ValueError('unknown adapter')
+    return {'nodes': sorted(nodes), 'edges': sorted(edges)}
+
+
+def ingest(path, kind, key, data):
+    payload = json.dumps(project(kind, key, data), separators=(',', ':'))
+    source = f'{kind}:{key}'
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        db.execute('''CREATE TABLE IF NOT EXISTS revisions(
+            id INTEGER PRIMARY KEY, source TEXT NOT NULL, payload TEXT NOT NULL,
+            checked TEXT DEFAULT CURRENT_TIMESTAMP)''')
+        db.execute('CREATE INDEX IF NOT EXISTS lookup ON revisions(source,id)')
+        last = db.execute('SELECT id,payload FROM revisions WHERE source=? ORDER BY id DESC LIMIT 1', (source,)).fetchone()
+        changed = not last or last[1] != payload
+        if changed:
+            revision = db.execute('INSERT INTO revisions(source,payload) VALUES(?,?)', (source, payload)).lastrowid
+        else:
+            revision = last[0]
+            db.execute('UPDATE revisions SET checked=CURRENT_TIMESTAMP WHERE id=?', (revision,))
+        return {'source': source, 'revision': revision, 'changed': changed}
+
+
+class Graph:
+    def __init__(self, path, revision=None):
+        self.nodes = set()
+        self.sources = {}
+        self.forward = defaultdict(lambda: defaultdict(list))
+        self.reverse = defaultdict(lambda: defaultdict(list))
+        uri = Path(path).resolve().as_uri() + '?mode=ro'
+        with closing(sqlite3.connect(uri, uri=True)) as db:
+            if revision is not None and not db.execute('SELECT 1 FROM revisions WHERE id=?', (revision,)).fetchone():
+                raise ValueError('unknown revision')
+            for idx, source, payload, checked in db.execute("""
+                SELECT * FROM revisions WHERE id IN (
+                    SELECT max(id) FROM revisions WHERE (? IS NULL OR id<=?) GROUP BY source
+                ) ORDER BY source""", (revision, revision)):
+                doc = json.loads(payload)
+                self.sources[source] = {'revision': idx, 'checked_utc': checked}
+                self.nodes.update(doc['nodes'])
+                for a, b in doc['edges']:
+                    self.forward[a][b].append(source)
+                    self.reverse[b][a].append(source)
+
+    def search(self, text=''):
+        hits = sorted(x for x in self.nodes if text.lower() in x.lower())
+        return {'matches': hits[:100], 'truncated': len(hits) > 100}
+
+    def query(self, direction, target, depth=4):
+        entity(target)
+        if not 1 <= depth <= 12 or direction not in ('impact', 'deps'):
+            raise ValueError('use impact or deps and depth 1..12')
+        adj = self.forward if direction == 'deps' else self.reverse
+        seen = {target}
+        queue = deque([(target, 0)])
+        hits = []
+        truncated = depth_limited = False
+        used = set()
+        while queue:
+            node, level = queue.popleft()
+            for other, sources in sorted(adj.get(node, {}).items()):
+                if other in seen:
+                    continue
+                if level >= depth:
+                    depth_limited = True
+                    continue
+                if len(hits) >= 100:
+                    truncated = True
+                    continue
+                seen.add(other)
+                used.update(sources)
+                hits.append(dict(id=other, via=node, hops=level + 1, sources=sources))
+                queue.append((other, level + 1))
+        return dict(target=target, known=target in self.nodes, direction=direction,
+                    hits=hits, truncated=truncated, depth_limited=depth_limited,
+                    evidence={k: self.sources[k] for k in sorted(used)})

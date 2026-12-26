@@ -10,7 +10,7 @@ description = "Local dependency context for agent harnesses"
 readme = "README.md"
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.12,<2"]
+mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 atlas = "atlas_context.cli:main"

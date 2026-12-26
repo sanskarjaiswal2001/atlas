@@ -1,0 +1,23 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install '.[mcp]'
+      - run: python -m unittest discover -s tests -v
+      - run: |
+          atlas --db demo.sqlite compose demo examples/compose.json
+          atlas --db demo.sqlite facts agents examples/agents.json
+          atlas --db demo.sqlite impact svc:demo/db
