@@ -107,7 +107,9 @@ python -m unittest discover -s tests -v
 python -m evals.routing --port 8080 --model my-local-model --suite all
 ```
 
-The stdio integration test needs the MCP extra. Run the optional evaluator from the checkout; Atlas itself does not call a model. `smoke` runs the eight original questions, `fixed` runs 40 frozen paraphrases of those questions, and `heldout` tests a separate synthetic inventory with shared aliases, isolated services and explicit hop limits. The score checks the exact direction, ID and depth (or explicit abstention), then the exact returned IDs and traversal limits in the actual graph. A malformed model response fails the case; it is not counted as abstention.
+The stdio integration test needs the MCP extra. CI also invokes the installed `atlas` executable from outside the checkout: the core install must produce exact JSON results without the MCP SDK, and the MCP install must serve the same results over real stdio, including after a refresh. To repeat the installed checks in a fresh virtual environment, run `python -I tests/installed_smoke.py core` after installing `.` and `python -I tests/installed_smoke.py mcp` after installing `.[mcp]`.
+
+Run the optional evaluator from the checkout; Atlas itself does not call a model. `smoke` runs the eight original questions, `fixed` runs 40 frozen paraphrases of those questions, and `heldout` tests a separate synthetic inventory with shared aliases, isolated services and explicit hop limits. The score checks the exact direction, ID and depth (or explicit abstention), then the exact returned IDs and traversal limits in the actual graph. A malformed model response fails the case; it is not counted as abstention.
 
 The evaluator looks for one literal ID, qualified name or unique alias before sending a request to loopback. Unknown or colliding aliases and invalid literal hop limits abstain locally; direction and phrasing such as “immediately” still depend on the model. It may also abstain on a question that mentions a second entity only as context. These are synthetic routing checks, not a general accuracy or safety estimate.
 
