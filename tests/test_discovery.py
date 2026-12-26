@@ -87,6 +87,31 @@ class Discovery(unittest.TestCase):
                 self.assertNotIn(b'fixture-private-sentinel', run.stderr)
                 self.assertFalse(db.exists())
 
+    def test_cross_harness_example(self):
+        with tempfile.TemporaryDirectory() as folder:
+            db = Path(folder) / 'test.sqlite'
+
+            def cli(*args, stdin=b''):
+                run = self.run_cli(db, *args, stdin=stdin)
+                self.assertEqual(run.returncode, 0, run.stderr)
+                return run.stdout
+
+            cli('compose', 'demo', 'examples/compose.json')
+            for client, config in (('planner', 'mcp.json'), ('reviewer', 'mcp-reviewer.json')):
+                facts = cli('discover-mcp', client, f'examples/{config}')
+                cli('facts', f'{client}-mcp', stdin=facts)
+            cli('facts', 'mcp-links', 'examples/mcp-links.json')
+            result = json.loads(cli('impact', 'svc:demo/api', '--depth', '2'))
+            self.assertEqual(result['hits'], [
+                {'id': 'mcp:planner/catalog', 'via': 'svc:demo/api', 'hops': 1, 'sources': ['facts:mcp-links']},
+                {'id': 'mcp:reviewer/catalog', 'via': 'svc:demo/api', 'hops': 1, 'sources': ['facts:mcp-links']},
+                {'id': 'agent:planner', 'via': 'mcp:planner/catalog', 'hops': 2, 'sources': ['facts:planner-mcp']},
+                {'id': 'agent:reviewer', 'via': 'mcp:reviewer/catalog', 'hops': 2, 'sources': ['facts:reviewer-mcp']},
+            ])
+            self.assertEqual(json.loads(cli('search', 'notes'))['matches'], ['mcp:reviewer/notes'])
+            self.assertEqual(json.loads(cli('search', 'preview'))['matches'], [])
+            self.assertIsNone(json.loads(cli('search', '--at', '1'))['freshness'])
+
     @staticmethod
     def run_cli(db, *args, stdin):
         return subprocess.run([sys.executable, '-m', 'atlas_context.cli', '--db', str(db), *args],

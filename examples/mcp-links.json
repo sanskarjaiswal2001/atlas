@@ -1,0 +1,6 @@
+{
+  "facts": [
+    ["mcp:planner/catalog", "depends_on", "svc:demo/api"],
+    ["mcp:reviewer/catalog", "depends_on", "svc:demo/api"]
+  ]
+}

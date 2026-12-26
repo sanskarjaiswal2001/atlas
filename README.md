@@ -63,6 +63,30 @@ The input must be UTF-8 JSON up to 1 MiB, with unique object keys and an object 
 - `atlas sources` reports latest revisions and UTC check times. `atlas impact svc:shop/api --at 1` reconstructs the graph after global revision 1. Check times reflect the last validation of that version, not historical event times.
 - The graph is reconstructed in memory per query for small inventories. Breadth-first traversal visits each ID once. Default depth 4, maximum 12. `depth_limited` means another hop exists; `truncated` means the 100-result cap was reached with more matches. Search also caps at 100.
 
+### Check across two harnesses
+
+These synthetic configs both declare `catalog`, one over HTTP and the other over stdio. Atlas keeps the aliases separate. Only the explicit `mcp-links` facts say that both depend on the same API; the importer cannot infer that connection and runs neither server.
+
+```sh
+atlas --db mcp-demo.sqlite compose demo examples/compose.json
+atlas discover-mcp planner examples/mcp.json | atlas --db mcp-demo.sqlite facts planner-mcp
+atlas discover-mcp reviewer examples/mcp-reviewer.json | atlas --db mcp-demo.sqlite facts reviewer-mcp
+atlas --db mcp-demo.sqlite facts mcp-links examples/mcp-links.json
+atlas --db mcp-demo.sqlite impact svc:demo/api --depth 2
+```
+
+The first hop returns `mcp:planner/catalog` and `mcp:reviewer/catalog`. The second hop returns `agent:planner` and `agent:reviewer`. Each step names its evidence; `mcp:reviewer/notes` is not affected by any declared link to this API.
+
+### Read freshness warnings
+
+Latest `impact`, `deps` and `search` results include a `freshness` object over CLI and MCP:
+
+- `stale_source_count` and `unknown_age_source_count` cover all current snapshots, even on empty results or unknown targets. A source is stale when last checked more than 24 hours ago (`max_age_seconds: 86400`). Missing, invalid or future timestamps have unknown age.
+- In `impact` and `deps`, `stale_evidence` and `unknown_age_evidence` name only sources already cited for returned edges. A source is still flagged if another source supports the same edge. `search` reports counts only. Use `atlas sources` for the full list of check times.
+- `--at` returns `freshness: null`: revisions preserve graph contents, not the record of when each version was checked. No freshness assessment is made for historical views.
+
+These warnings do not hide results or measure runtime health. Refresh the relevant snapshots before relying on the map. Zero counts do not prove inventory completeness or make an empty impact result permission to act.
+
 ## Connect an agent
 
 Install `python -m pip install '.[mcp]'` from the checkout. Add this entry to a trusted stdio client, substituting absolute paths:
@@ -73,7 +97,7 @@ Install `python -m pip install '.[mcp]'` from the checkout. Add this entry to a 
 
 The database must exist. `search`, `impact` and `deps` use SQLite read-only mode. Clients cannot choose files, write data, run SQL or restart services through these tools. Any client granted access can enumerate inventory; use separate databases for separate trust boundaries. A remote model may see tool results.
 
-**Suggested agent instruction:** Resolve IDs with search. Check impact before changes, use depth 1 only for direct questions, cite evidence and mention limits. Unknown, stale or empty results are never permission to proceed.
+**Suggested agent instruction:** Resolve IDs with search. Check impact before changes, use depth 1 only for direct questions, and cite evidence, limits and freshness warnings. Unknown, stale or empty results are never permission to proceed.
 
 ## Verification
 

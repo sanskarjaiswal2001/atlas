@@ -18,17 +18,17 @@ def serve(path):
 
     @server.tool(annotations=read)
     def search(text: str = '') -> dict:
-        """Find known entity IDs by substring. Returns at most 100."""
+        """Find known IDs by substring, at most 100. Check freshness before relying on absence."""
         return Graph(path).search(text)
 
     @server.tool(annotations=read)
     def impact(target: str, depth: int = 4) -> dict:
-        """Declared dependents, not a safety verdict. Check known, truncated and evidence."""
+        """Declared dependents, not a safety verdict. Check known, limits, evidence and freshness."""
         return Graph(path).query('impact', target, depth)
 
     @server.tool(annotations=read)
     def deps(target: str, depth: int = 4) -> dict:
-        """Find declared dependencies. Check known, truncated and source timestamps."""
+        """Find declared dependencies. Check known, limits, evidence and freshness."""
         return Graph(path).query('deps', target, depth)
 
     server.run(transport='stdio')

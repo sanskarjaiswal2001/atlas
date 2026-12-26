@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "catalog": {"command": "demo-catalog"},
+    "notes": {"url": "https://notes.example.invalid/mcp"}
+  }
+}
