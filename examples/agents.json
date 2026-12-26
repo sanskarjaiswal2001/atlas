@@ -1,0 +1,5 @@
+{"facts":[
+  ["agent:planner", "depends_on", "tool:search"],
+  ["tool:search", "depends_on", "svc:demo/api"],
+  ["job:daily", "depends_on", "svc:demo/worker"]
+]}

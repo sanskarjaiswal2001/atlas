@@ -1,0 +1,9 @@
+{
+  "services": {
+    "api": {"image":"example/api", "depends_on":{"db":{"condition":"service_started"},"cache":{"condition":"service_started"}}},
+    "worker": {"image":"example/worker", "depends_on":["db"]},
+    "db": {"image":"postgres"},
+    "cache": {"image":"redis"},
+    "metrics": {"image":"example/metrics"}
+  }
+}
