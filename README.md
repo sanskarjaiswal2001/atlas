@@ -1,10 +1,11 @@
-![Project Atlas — What depends on this?](docs/project-atlas.svg)
+<p align="center"><img src="docs/project-atlas.svg" width="100%" alt="Project Atlas — a local ontology for services, AI agents and scheduled jobs"></p>
 
-# Project Atlas
+<h1 align="center">Project Atlas</h1>
+<p align="center"><strong>Before you restart a database, see which agents and jobs depend on it.</strong></p>
 
-**Trace what could break before you restart a service.** Project Atlas turns Docker Compose files and project snapshots into a local SQLite dependency graph. Explore it in the dashboard, query it from the terminal, or give an AI agent the same map through MCP.
+Project Atlas turns Docker Compose services, AI tools and scheduled jobs into a local dependency graph. Explore it in a dashboard, query it as JSON or give an agent read-only access over MCP. The graph lives in SQLite.
 
-[Quickstart](#quickstart) · [Map your own stack](#map-your-own-stack) · [Connect an agent](#connect-an-agent) · [Verification](#verification)
+**Index** · [Example](#one-database-two-paths-to-check) · [Ontology](#ontology) · [Comparison](#how-it-compares) · [Quickstart](#quickstart) · [Reference](#reference) · [Dashboard](#dashboard)
 
 ## One database, two paths to check
 
@@ -21,6 +22,25 @@ You're about to restart `db`. The API uses it, but so does a background worker. 
 | Can I trust this result? | Check the source and freshness of the snapshot. A missing link may mean missing data. |
 
 The graph describes **declared relationships**, not observed traffic. Sharing a Docker network alone doesn't make one service depend on another.
+
+## Ontology
+
+An **ontology** is the vocabulary behind the map. It defines what each object is and what a link between two objects means. That distinction changes the answer to a practical question: *who needs to know about database maintenance?*
+
+- `worker` **depends on** `db`. Follow that link backwards to find the worker and, one step further, its scheduled job.
+- `worker` **belongs to** a network. Use that link to explore neighbours. Sharing the network alone never puts another service on the impact list.
+
+[Palantir Foundry’s Ontology](https://www.palantir.com/docs/foundry/ontology/overview/) is a useful reference for the idea of modelling real systems as objects, properties and links. Project Atlas is independent and deliberately narrower: it lets you inspect relationships locally, without an action layer that changes the systems being mapped. No Palantir account or integration is involved.
+
+## How it compares
+
+| Start with… | When you need to… | What Project Atlas adds |
+| --- | --- | --- |
+| [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/) | Control startup order within a stack. | Trace a dependency beyond the Compose file to a job or agent once you declare the connecting links. |
+| [Backstage Software Catalog](https://backstage.io/docs/features/software-catalog/) | Track software ownership and metadata across teams. | Run a local impact check from the CLI without setting up a developer portal. |
+| [Graphiti](https://github.com/getzep/graphiti) | Build a knowledge graph that tracks facts over time. | Trace explicit dependencies without an LLM, embeddings or a separate graph database. |
+
+**Choose Project Atlas for a pre-change check.** If you need to know whether a service is receiving traffic right now, check your telemetry. A missing link means the graph has no recorded dependency, not that a restart is safe.
 
 ## Quickstart
 
@@ -39,7 +59,12 @@ atlas --db demo.sqlite sources
 
 The first query returns **API and worker** at one hop, **search and daily** at two, then **planner** at three. Follow `via` back to the target for one shortest explanation. Each step names the sources that support that edge. The second query returns only `tool:search`.
 
-## Map your own stack
+## Reference
+
+**Scope:** dependency queries use declarations, not traffic. Neither network membership nor a dependency guarantees an outage. Compose conditions and optionality are not modelled. Verify timestamps, coverage and live state before acting.
+
+<details>
+<summary><strong>Import Docker Compose services</strong></summary>
 
 From a trusted Compose directory, choose a unique, stable project key:
 
@@ -58,6 +83,11 @@ printf '%s' '{"facts":[["agent:support","depends_on","svc:shop/api"]]}' | atlas 
 atlas impact svc:shop/api
 ```
 
+</details>
+
+<details>
+<summary><strong>Configure MCP</strong></summary>
+
 For a JSON client config with a top-level `mcpServers` object, project the registered server aliases explicitly:
 
 ```sh
@@ -70,12 +100,20 @@ atlas deps agent:support --depth 1
 
 The input must be UTF-8 JSON up to 1 MiB, with unique object keys and an object per server. `"disabled": true` entries are omitted; non-boolean flags are rejected. Other server values, including commands, arguments, URLs, headers and environment, are not copied into the facts. An empty object emits `{"facts":[]}`. Only pipe a successful snapshot into ingest; if your shell supports `pipefail`, enable it in automation so an upstream failure is visible. Treat alias names and the resulting facts as local inventory; never put secrets in names. YAML, TOML and client-specific formats with a different layout are not read by this command.
 
+</details>
+
+<details>
+<summary><strong>Object IDs and revisions</strong></summary>
+
 - IDs are case-sensitive `type:identifier`. Use `svc:project/service` for Compose. A link points from consumer to dependency. Only `depends_on` is supported. References count as known even without a service declaration.
 - Refresh by repeating the import. Each source replaces only its own claims in a SQLite transaction. An unchanged snapshot updates its check time without creating a revision. `{"facts":[]}` clears a facts source from the current view. Old snapshots remain on disk.
 - `atlas sources` reports latest revisions and UTC check times. `atlas impact svc:shop/api --at 1` reconstructs the graph after global revision 1. Check times reflect the last validation of that version, not historical event times.
 - The graph is reconstructed in memory per query for small inventories. Breadth-first traversal visits each ID once. Default depth 4, maximum 12. `depth_limited` means another hop exists; `truncated` means the 100-result cap was reached with more matches. Search also caps at 100.
 
-### Check across two harnesses
+</details>
+
+<details>
+<summary><strong>Connect two agent harnesses</strong></summary>
 
 These synthetic configs both declare `catalog`, one over HTTP and the other over stdio. Atlas keeps the aliases separate. Only the explicit `mcp-links` facts say that both depend on the same API; the importer cannot infer that connection and runs neither server.
 
@@ -89,7 +127,10 @@ atlas --db mcp-demo.sqlite impact svc:demo/api --depth 2
 
 The first hop returns `mcp:planner/catalog` and `mcp:reviewer/catalog`. The second hop returns `agent:planner` and `agent:reviewer`. Each step names its evidence; `mcp:reviewer/notes` is not affected by any declared link to this API.
 
-### Read freshness warnings
+</details>
+
+<details>
+<summary><strong>Check freshness</strong></summary>
 
 Latest `impact`, `deps` and `search` results include a `freshness` object over CLI and MCP:
 
@@ -99,7 +140,10 @@ Latest `impact`, `deps` and `search` results include a `freshness` object over C
 
 These warnings do not hide results or measure runtime health. Refresh the relevant snapshots before relying on the map. Zero counts do not prove inventory completeness or make an empty impact result permission to act.
 
-## Connect an agent
+</details>
+
+<details>
+<summary><strong>Connect an agent</strong></summary>
 
 Install `python -m pip install '.[mcp]'` from the checkout. Add this entry to a trusted stdio client, substituting absolute paths:
 
@@ -111,7 +155,10 @@ The database must exist. `search`, `impact` and `deps` use SQLite read-only mode
 
 **Suggested agent instruction:** Resolve IDs with search. Check impact before changes, use depth 1 only for direct questions, and cite evidence, limits and freshness warnings. Unknown, stale or empty results are never permission to proceed.
 
-## Verification
+</details>
+
+<details>
+<summary><strong>Verify the graph</strong></summary>
 
 ```sh
 python -m unittest discover -s tests -v
@@ -125,9 +172,12 @@ Run the optional evaluator from the checkout; Atlas itself does not call a model
 
 The evaluator looks for one literal ID, qualified name or unique alias before sending a request to loopback. Unknown or colliding aliases and invalid literal hop limits abstain locally; direction and phrasing such as “immediately” still depend on the model. It may also abstain on a question that mentions a second entity only as context. These are synthetic routing checks, not a general accuracy or safety estimate.
 
-**Scope:** dependency queries use declarations, not traffic. Neither network membership nor a dependency guarantees an outage. Compose conditions and optionality are not modelled. Verify timestamps, coverage and live state before acting.
+</details>
 
-## Private Docker map (optional, from a source checkout)
+## Dashboard
+
+<details>
+<summary><strong>Run the private Docker dashboard</strong></summary>
 
 Install `pip install '.[live,mcp]'`. Keep a private `~/.local/state/atlas/projects.json` outside the checkout mapping trusted Compose project names to ordered paths, e.g. `{"demo":["/srv/demo/compose.yaml"]}`. Use `{}` for runtime membership only. Protect the directory with mode 0700. Run from the checkout:
 
@@ -140,3 +190,5 @@ python -c 'from atlas_context.web import run; run()'
 Open `http://127.0.0.1:8097/`. No built-in authentication: keep it private. Schedule only the first command every minute on a trusted Docker host. For optional Hermes discovery, pass `hermes=Path.home()/'.hermes'` to `sync` after importing `Path` from `pathlib`. This adds profile IDs, enabled MCP server names and scheduled agent job IDs, not prompts, credentials or commands. These links describe configuration, not observed usage. Connect an MCP client to `atlas --db /absolute/path/to/context.sqlite serve` using the state directory above for search, impact, deps and topology.
 
 The collector groups running replicas by project/service, unions their network memberships and reports the worst sampled status. Configured-only services in active projects are not necessarily running. Only attached networks are shown. Simple YAML `depends_on` declarations are combined across approved files; this is not the full Compose renderer. Includes, extends and unsupported tags may yield warnings and missing edges. Check `topology` warnings and `updated` before trusting negative results. A failed collection can leave the previous snapshot visible. Only dependency edges go into traversal; network membership and status live in the current JSON view.
+
+</details>
