@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 168" width="800" height="168">
+<title>Prompt tokens across 108 reviews per setup</title>
+<rect width="800" height="168" fill="#10151a"/>
+<g font-family="sans-serif" font-size="19" fill="#eef3f6">
+<text x="22" y="43">Direct</text>
+<rect x="140" y="26" width="495.00" height="20" fill="#8696aa"/>
+<text x="778" y="43" text-anchor="end">875,745</text>
+<text x="22" y="91">Recursive</text>
+<rect x="140" y="74" width="131.37" height="20" fill="#8696aa"/>
+<text x="778" y="91" text-anchor="end">232,423</text>
+<text x="22" y="139">Atlas</text>
+<rect x="140" y="122" width="131.37" height="20" fill="#62deba"/>
+<text x="778" y="139" text-anchor="end">232,423</text>
+</g></svg>

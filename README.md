@@ -44,6 +44,29 @@ An **ontology** is the vocabulary behind the map. It defines what each object is
 
 ## Agent benchmark
 
+**Atlas completed 108/108 change reviews with 55.2% fewer tool calls and 73.5% fewer prompt tokens** than batched one-hop lookups. All three setups passed every review. Atlas matched a hand-written recursive tool without requiring the agent developer to implement the traversal.
+
+![Prompt tokens across 108 reviews: one-hop 875,745, custom recursive 232,423, Atlas 232,423](evals/workflows/rolling.svg)
+
+<details>
+<summary>How we tested unattended runs</summary>
+
+A local model (huihui-qwen4-35b) reviewed 12 successive changes per run across nine synthetic fixtures. Each setup used a skill. We rotated setup order, cleared conversation history halfway through and injected a retryable status error twice per run. A pass required the exact set of enabled, affected jobs and fresh dependency and status evidence.
+
+| Setup | Tool attempts | Prompt tokens | Of which uncached |
+| --- | ---: | ---: | ---: |
+| Batched one-hop | 525 | 875,745 | 29,350 |
+| Custom recursive | 235 | 232,423 | 14,067 |
+| Atlas | 235 | 232,423 | 13,047 |
+
+Prompt totals include repeated history and cached tokens. They measure context processed across requests, not billing savings.
+
+[Runner](evals/workflows/longrun.py) · [324 review traces](evals/workflows/rolling.jsonl) · [Offline replay and chart](evals/workflows/rolling_report.py)
+
+</details>
+
+### Single reviews
+
 What happens when a service change affects jobs seven hops away? In six paired synthetic reviews, a local model (`huihui-qwen4-35b`) used **9 → 2 median tool calls** and **4,605 → 889 median cumulative prompt tokens** with Atlas added to the same tools and skill. Strict passes were **1/6 → 2/6** at that depth. Across all depths, **3/18 → 4/18**.
 
 **Across 100 simulated handoffs**, Atlas recovered the exact affected jobs from both the current and previous revision every time. A seven-hop lookup took one Atlas query instead of seven batched one-hop lookups. A custom recursive helper also got the current answer in one call. [Scripted comparison and receipts](evals/workflows/README.md#revision-replay)
