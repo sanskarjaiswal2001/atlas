@@ -44,7 +44,9 @@ An **ontology** is the vocabulary behind the map. It defines what each object is
 
 ## Agent benchmark
 
-What happens when a service change affects jobs seven hops away? In six paired synthetic reviews, a local model (`huihui-qwen4-35b`) used **9 → 2 median tool calls** and **4,605 → 889 median cumulative prompt tokens** with Atlas added to the same tools and skill. Strict passes were **1/6 → 2/6** at that depth. Across all depths, **3/18 → 4/18**: less work, no clear reliability win.
+What happens when a service change affects jobs seven hops away? In six paired synthetic reviews, a local model (`huihui-qwen4-35b`) used **9 → 2 median tool calls** and **4,605 → 889 median cumulative prompt tokens** with Atlas added to the same tools and skill. Strict passes were **1/6 → 2/6** at that depth. Across all depths, **3/18 → 4/18**.
+
+**Across 100 simulated handoffs**, Atlas recovered the exact affected jobs from both the current and previous revision every time. A seven-hop lookup took one Atlas query instead of seven batched one-hop lookups. A custom recursive helper also got the current answer in one call. [Scripted comparison and receipts](evals/workflows/README.md#revision-replay)
 
 ![Strict passes, median tool calls and prompt tokens at one, three and seven hops](evals/workflows/results.svg)
 

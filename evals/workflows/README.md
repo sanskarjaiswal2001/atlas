@@ -36,3 +36,24 @@ python evals/workflows/report.py
 ## Where this stops
 
 A scripted traversal can solve this too. The benefit measured here is giving the model a ready-made traversal rather than asking it to manage the frontier. This does not establish superiority over a custom script or another graph engine. The skill is shared prompt text, not a full Hermes session. One model, repeated graph shapes and a fixed turn cap limit generalisation; deeper chains put more pressure on that cap. No production uptime, stale collector, multi-hour memory or real change execution was tested. For shallow checks, the ordinary tools were sufficient and scored better under strict parsing.
+
+## Revision replay
+
+A scheduled check starts with a fresh graph reader after each update. Which jobs depend on the database now, and which did before the update?
+
+| Current impact method | Calls per update | Exact job sets |
+|---|---:|---:|
+| Batched reverse lookup | 7 | 100/100 |
+| Custom recursive helper | 1 | 100/100 |
+| Atlas impact | 1 | 100/100 |
+
+After one initial import, each of 100 updates rotates five of twenty synthetic chains onto the database. Each chain has six tools and one job. The generator defines the expected jobs independently of traversal. All three methods see the same 140 declarations. A second Atlas query opens the prior revision and matched the saved prior job set 100/100 times. A script could retain its own history too.
+
+Counts describe the lookup interface, not runtime or internal operations. They exclude ingestion, opening the graph, historical reads and status filtering. Enabled jobs are shown for context only. These are repeated deterministic checks on a periodic fixture, not independent agent trials or evidence of model accuracy. No model or GPU is involved.
+
+[Source](revisions.py) · [Per-update results](revisions.jsonl)
+
+```sh
+python -m evals.workflows.revisions > /tmp/replay.jsonl
+diff evals/workflows/revisions.jsonl /tmp/replay.jsonl
+```
