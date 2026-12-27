@@ -47,13 +47,19 @@ with TemporaryDirectory() as tmp:
             assert hits == reverse(facts,root)
             assert sorted(j for j in hits if live.get(j)=='enabled') == expected
 print('300 scripted comparisons passed')
-svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 474" font-family="system-ui,sans-serif" fill="#e7efff"><rect width="960" height="474" rx="18" fill="#0c1729"/>']
-def text(x,y,label,size=17,color='#e7efff'):
+svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="system-ui,sans-serif"><rect width="640" height="320" fill="#091521"/>']
+colors = ['#b1bfd0', '#63e9ce']
+
+
+def text(x, y, label, size=19, color='#e7efff'):
     svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}">{label}</text>')
-text(36,49,'Dependency review   /   Local model (huihui-qwen4-35b)',28)
-colors = ['#a9b9fa','#4adcc3']
-text(36,87,'●  Tools + skill',18,colors[0]); text(238,87,'●  Same setup + Atlas',18,colors[1])
-text(130,138,'Strict passes / 6',19); text(395,138,'Median tool calls',19); text(655,138,'Median prompt tokens',19)
+
+
+for x, label, color in zip((22, 204), ('Tools + skill', '+ Atlas'), colors):
+    svg.append(f'<circle cx="{x+6}" cy="28" r="6" fill="{color}"/>')
+    text(x+23, 35, label, 20, color)
+for x, label in [(20, 'Hops'), (96, 'Pass / 6'), (260, 'Calls'), (416, 'Input tokens')]:
+    text(x, 73, label)
 peak = max(median(r['prompt'] for r in rows if r['depth']==d and r['atlas']==a) for d in depths for a in (False,True))
 print('depth atlas strict relaxed impact median: calls prompt generated seconds setup_ms')
 for i,d in enumerate((*depths,None)):
@@ -64,12 +70,11 @@ for i,d in enumerate((*depths,None)):
         print(d,a,*counts,*stats)
         if d is None:
             continue
-        y = 162+i*85+a*29
+        y = 94 + i*75 + a*26
         if not a:
-            text(36,y+30,f'{d} hop'+('s' if d>1 else ''))
-        for x,n,scale in [(130,counts[0],6),(395,stats[0],11),(655,stats[1],peak)]:
-            for width,color in [(190,'#22324b'),(190*n/scale,colors[a])]:
-                svg.append(f'<rect x="{x}" y="{y}" width="{width:.2f}" height="19" rx="4" fill="{color}"/>')
-            text(x+202,y+16,f'{n:,g}')
-text(36,447,'18 paired synthetic cases   ·   Cumulative input across turns   ·   Lower token counts are better',16,'#b6c7df')
+            text(36, y+27, d, 22)
+        for x, n, scale in [(96, counts[0], 6), (260, stats[0], 11), (416, stats[1], peak)]:
+            for width, color in [(105, '#22324b'), (105*n/scale, colors[a])]:
+                svg.append(f'<rect x="{x}" y="{y}" width="{width:.2f}" height="14" fill="{color}"/>')
+            text(x+114, y+14, f'{n:,g}', 19, colors[a])
 (HERE/'results.svg').write_text('\n'.join(svg+['</svg>\n']))

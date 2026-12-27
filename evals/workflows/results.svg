@@ -1,66 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 474" font-family="system-ui,sans-serif" fill="#e7efff"><rect width="960" height="474" rx="18" fill="#0c1729"/>
-<text x="36" y="49" font-size="28" fill="#e7efff">Dependency review   /   Local model (huihui-qwen4-35b)</text>
-<text x="36" y="87" font-size="18" fill="#a9b9fa">●  Tools + skill</text>
-<text x="238" y="87" font-size="18" fill="#4adcc3">●  Same setup + Atlas</text>
-<text x="130" y="138" font-size="19" fill="#e7efff">Strict passes / 6</text>
-<text x="395" y="138" font-size="19" fill="#e7efff">Median tool calls</text>
-<text x="655" y="138" font-size="19" fill="#e7efff">Median prompt tokens</text>
-<text x="36" y="192" font-size="17" fill="#e7efff">1 hop</text>
-<rect x="130" y="162" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="130" y="162" width="63.33" height="19" rx="4" fill="#a9b9fa"/>
-<text x="332" y="178" font-size="17" fill="#e7efff">2</text>
-<rect x="395" y="162" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="395" y="162" width="51.82" height="19" rx="4" fill="#a9b9fa"/>
-<text x="597" y="178" font-size="17" fill="#e7efff">3</text>
-<rect x="655" y="162" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="655" y="162" width="46.58" height="19" rx="4" fill="#a9b9fa"/>
-<text x="857" y="178" font-size="17" fill="#e7efff">1,129</text>
-<rect x="130" y="191" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="130" y="191" width="0.00" height="19" rx="4" fill="#4adcc3"/>
-<text x="332" y="207" font-size="17" fill="#e7efff">0</text>
-<rect x="395" y="191" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="395" y="191" width="34.55" height="19" rx="4" fill="#4adcc3"/>
-<text x="597" y="207" font-size="17" fill="#e7efff">2</text>
-<rect x="655" y="191" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="655" y="191" width="29.75" height="19" rx="4" fill="#4adcc3"/>
-<text x="857" y="207" font-size="17" fill="#e7efff">721</text>
-<text x="36" y="277" font-size="17" fill="#e7efff">3 hops</text>
-<rect x="130" y="247" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="130" y="247" width="0.00" height="19" rx="4" fill="#a9b9fa"/>
-<text x="332" y="263" font-size="17" fill="#e7efff">0</text>
-<rect x="395" y="247" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="395" y="247" width="86.36" height="19" rx="4" fill="#a9b9fa"/>
-<text x="597" y="263" font-size="17" fill="#e7efff">5</text>
-<rect x="655" y="247" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="655" y="247" width="83.34" height="19" rx="4" fill="#a9b9fa"/>
-<text x="857" y="263" font-size="17" fill="#e7efff">2,020</text>
-<rect x="130" y="276" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="130" y="276" width="63.33" height="19" rx="4" fill="#4adcc3"/>
-<text x="332" y="292" font-size="17" fill="#e7efff">2</text>
-<rect x="395" y="276" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="395" y="276" width="34.55" height="19" rx="4" fill="#4adcc3"/>
-<text x="597" y="292" font-size="17" fill="#e7efff">2</text>
-<rect x="655" y="276" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="655" y="276" width="32.06" height="19" rx="4" fill="#4adcc3"/>
-<text x="857" y="292" font-size="17" fill="#e7efff">777</text>
-<text x="36" y="362" font-size="17" fill="#e7efff">7 hops</text>
-<rect x="130" y="332" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="130" y="332" width="31.67" height="19" rx="4" fill="#a9b9fa"/>
-<text x="332" y="348" font-size="17" fill="#e7efff">1</text>
-<rect x="395" y="332" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="395" y="332" width="155.45" height="19" rx="4" fill="#a9b9fa"/>
-<text x="597" y="348" font-size="17" fill="#e7efff">9</text>
-<rect x="655" y="332" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="655" y="332" width="190.00" height="19" rx="4" fill="#a9b9fa"/>
-<text x="857" y="348" font-size="17" fill="#e7efff">4,605</text>
-<rect x="130" y="361" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="130" y="361" width="63.33" height="19" rx="4" fill="#4adcc3"/>
-<text x="332" y="377" font-size="17" fill="#e7efff">2</text>
-<rect x="395" y="361" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="395" y="361" width="34.55" height="19" rx="4" fill="#4adcc3"/>
-<text x="597" y="377" font-size="17" fill="#e7efff">2</text>
-<rect x="655" y="361" width="190.00" height="19" rx="4" fill="#22324b"/>
-<rect x="655" y="361" width="36.68" height="19" rx="4" fill="#4adcc3"/>
-<text x="857" y="377" font-size="17" fill="#e7efff">889</text>
-<text x="36" y="447" font-size="16" fill="#b6c7df">18 paired synthetic cases   ·   Cumulative input across turns   ·   Lower token counts are better</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" font-family="system-ui,sans-serif"><rect width="640" height="320" fill="#091521"/>
+<circle cx="28" cy="28" r="6" fill="#b1bfd0"/>
+<text x="45" y="35" font-size="20" fill="#b1bfd0">Tools + skill</text>
+<circle cx="210" cy="28" r="6" fill="#63e9ce"/>
+<text x="227" y="35" font-size="20" fill="#63e9ce">+ Atlas</text>
+<text x="20" y="73" font-size="19" fill="#e7efff">Hops</text>
+<text x="96" y="73" font-size="19" fill="#e7efff">Pass / 6</text>
+<text x="260" y="73" font-size="19" fill="#e7efff">Calls</text>
+<text x="416" y="73" font-size="19" fill="#e7efff">Input tokens</text>
+<text x="36" y="121" font-size="22" fill="#e7efff">1</text>
+<rect x="96" y="94" width="105.00" height="14" fill="#22324b"/>
+<rect x="96" y="94" width="35.00" height="14" fill="#b1bfd0"/>
+<text x="210" y="108" font-size="19" fill="#b1bfd0">2</text>
+<rect x="260" y="94" width="105.00" height="14" fill="#22324b"/>
+<rect x="260" y="94" width="28.64" height="14" fill="#b1bfd0"/>
+<text x="374" y="108" font-size="19" fill="#b1bfd0">3</text>
+<rect x="416" y="94" width="105.00" height="14" fill="#22324b"/>
+<rect x="416" y="94" width="25.74" height="14" fill="#b1bfd0"/>
+<text x="530" y="108" font-size="19" fill="#b1bfd0">1,129</text>
+<rect x="96" y="120" width="105.00" height="14" fill="#22324b"/>
+<rect x="96" y="120" width="0.00" height="14" fill="#63e9ce"/>
+<text x="210" y="134" font-size="19" fill="#63e9ce">0</text>
+<rect x="260" y="120" width="105.00" height="14" fill="#22324b"/>
+<rect x="260" y="120" width="19.09" height="14" fill="#63e9ce"/>
+<text x="374" y="134" font-size="19" fill="#63e9ce">2</text>
+<rect x="416" y="120" width="105.00" height="14" fill="#22324b"/>
+<rect x="416" y="120" width="16.44" height="14" fill="#63e9ce"/>
+<text x="530" y="134" font-size="19" fill="#63e9ce">721</text>
+<text x="36" y="196" font-size="22" fill="#e7efff">3</text>
+<rect x="96" y="169" width="105.00" height="14" fill="#22324b"/>
+<rect x="96" y="169" width="0.00" height="14" fill="#b1bfd0"/>
+<text x="210" y="183" font-size="19" fill="#b1bfd0">0</text>
+<rect x="260" y="169" width="105.00" height="14" fill="#22324b"/>
+<rect x="260" y="169" width="47.73" height="14" fill="#b1bfd0"/>
+<text x="374" y="183" font-size="19" fill="#b1bfd0">5</text>
+<rect x="416" y="169" width="105.00" height="14" fill="#22324b"/>
+<rect x="416" y="169" width="46.06" height="14" fill="#b1bfd0"/>
+<text x="530" y="183" font-size="19" fill="#b1bfd0">2,020</text>
+<rect x="96" y="195" width="105.00" height="14" fill="#22324b"/>
+<rect x="96" y="195" width="35.00" height="14" fill="#63e9ce"/>
+<text x="210" y="209" font-size="19" fill="#63e9ce">2</text>
+<rect x="260" y="195" width="105.00" height="14" fill="#22324b"/>
+<rect x="260" y="195" width="19.09" height="14" fill="#63e9ce"/>
+<text x="374" y="209" font-size="19" fill="#63e9ce">2</text>
+<rect x="416" y="195" width="105.00" height="14" fill="#22324b"/>
+<rect x="416" y="195" width="17.72" height="14" fill="#63e9ce"/>
+<text x="530" y="209" font-size="19" fill="#63e9ce">777</text>
+<text x="36" y="271" font-size="22" fill="#e7efff">7</text>
+<rect x="96" y="244" width="105.00" height="14" fill="#22324b"/>
+<rect x="96" y="244" width="17.50" height="14" fill="#b1bfd0"/>
+<text x="210" y="258" font-size="19" fill="#b1bfd0">1</text>
+<rect x="260" y="244" width="105.00" height="14" fill="#22324b"/>
+<rect x="260" y="244" width="85.91" height="14" fill="#b1bfd0"/>
+<text x="374" y="258" font-size="19" fill="#b1bfd0">9</text>
+<rect x="416" y="244" width="105.00" height="14" fill="#22324b"/>
+<rect x="416" y="244" width="105.00" height="14" fill="#b1bfd0"/>
+<text x="530" y="258" font-size="19" fill="#b1bfd0">4,605</text>
+<rect x="96" y="270" width="105.00" height="14" fill="#22324b"/>
+<rect x="96" y="270" width="35.00" height="14" fill="#63e9ce"/>
+<text x="210" y="284" font-size="19" fill="#63e9ce">2</text>
+<rect x="260" y="270" width="105.00" height="14" fill="#22324b"/>
+<rect x="260" y="270" width="19.09" height="14" fill="#63e9ce"/>
+<text x="374" y="284" font-size="19" fill="#63e9ce">2</text>
+<rect x="416" y="270" width="105.00" height="14" fill="#22324b"/>
+<rect x="416" y="270" width="20.27" height="14" fill="#63e9ce"/>
+<text x="530" y="284" font-size="19" fill="#63e9ce">889</text>
 </svg>
