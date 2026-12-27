@@ -5,7 +5,7 @@
 
 Project Atlas turns Docker Compose services, AI tools and scheduled jobs into a local dependency graph. Explore it in a dashboard, query it as JSON or give an agent read-only access over MCP. The graph lives in SQLite.
 
-**Index** · [Example](#one-database-two-paths-to-check) · [Ontology](#ontology) · [Comparison](#how-it-compares) · [Quickstart](#quickstart) · [Reference](#reference) · [Dashboard](#dashboard)
+**Index** · [Example](#one-database-two-paths-to-check) · [Ontology](#ontology) · [Comparison](#how-it-compares) · [Agent benchmark](#agent-benchmark) · [Quickstart](#quickstart) · [Reference](#reference) · [Dashboard](#dashboard)
 
 ## One database, two paths to check
 
@@ -41,6 +41,14 @@ An **ontology** is the vocabulary behind the map. It defines what each object is
 | [Graphiti](https://github.com/getzep/graphiti) | Build a knowledge graph that tracks facts over time. | Trace explicit dependencies without an LLM, embeddings or a separate graph database. |
 
 **Choose Project Atlas for a pre-change check.** If you need to know whether a service is receiving traffic right now, check your telemetry. A missing link means the graph has no recorded dependency, not that a restart is safe.
+
+## Agent benchmark
+
+What happens when a service change affects jobs seven hops away? In six paired synthetic reviews, Ultron used **9 → 2 median tool calls** and **4,605 → 889 median cumulative prompt tokens** with Atlas added to the same tools and skill. Strict passes were **1/6 → 2/6** at that depth. Across all depths, **3/18 → 4/18**: less work, no clear reliability win.
+
+![Ultron benchmark by dependency depth](evals/workflows/results.svg)
+
+[Method and failure cases](evals/workflows/) · [36 trial traces](evals/workflows/trials.jsonl) · [Reproduce the report](evals/workflows/report.py)
 
 ## Quickstart
 
