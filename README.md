@@ -1,16 +1,28 @@
-# Atlas
+![Project Atlas — What depends on this?](docs/project-atlas.svg)
 
-**If I restart this database, which agents and jobs might notice?**
+# Project Atlas
 
-Atlas gives multiple agent harnesses the same local dependency map. It joins Docker Compose declarations with links you supply for tools, agents and jobs. Ask from a terminal or over read-only MCP. No model, Docker socket, vector store or background service required for queries.
+**Trace what could break before you restart a service.** Project Atlas turns Docker Compose files and project snapshots into a local SQLite dependency graph. Explore it in the dashboard, query it from the terminal, or give an AI agent the same map through MCP.
 
-```text
-agent:planner → tool:search → svc:demo/api    → svc:demo/db
-                                         ↘ svc:demo/cache
-job:daily ────────────────→ svc:demo/worker → svc:demo/db
-```
+[Quickstart](#quickstart) · [Map your own stack](#map-your-own-stack) · [Connect an agent](#connect-an-agent) · [Verification](#verification)
 
-## Try it on a synthetic stack
+## One database, two paths to check
+
+You're about to restart `db`. The API uses it, but so does a background worker. Follow those links backwards and you find two more things to check after the restart: a planner's search tool and a daily job.
+
+![The planner reaches db through search and api. The daily job reaches db through worker.](docs/paths.svg)
+
+*Selected paths from the [Compose](examples/compose.json) and [agent](examples/agents.json) examples. Arrows point towards dependencies.*
+
+| Question | How Project Atlas helps |
+| :--- | :--- |
+| What should I test after a change? | Use `impact` to find direct and indirect dependants. |
+| What does this agent need? | Use `deps` with a depth limit to isolate the next hop instead of reading the entire stack. |
+| Can I trust this result? | Check the source and freshness of the snapshot. A missing link may mean missing data. |
+
+The graph describes **declared relationships**, not observed traffic. Sharing a Docker network alone doesn't make one service depend on another.
+
+## Quickstart
 
 Python 3.10+. Run from the checkout in your Python environment:
 
