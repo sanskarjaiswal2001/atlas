@@ -44,9 +44,11 @@ An **ontology** is the vocabulary behind the map. It defines what each object is
 
 ## Agent benchmark
 
-What happens when a service change affects jobs seven hops away? In six paired synthetic reviews, Ultron used **9 → 2 median tool calls** and **4,605 → 889 median cumulative prompt tokens** with Atlas added to the same tools and skill. Strict passes were **1/6 → 2/6** at that depth. Across all depths, **3/18 → 4/18**: less work, no clear reliability win.
+What happens when a service change affects jobs seven hops away? In six paired synthetic reviews, a local model (`huihui-qwen4-35b`) used **9 → 2 median tool calls** and **4,605 → 889 median cumulative prompt tokens** with Atlas added to the same tools and skill. Strict passes were **1/6 → 2/6** at that depth. Across all depths, **3/18 → 4/18**: less work, no clear reliability win.
 
-![Ultron benchmark by dependency depth](evals/workflows/results.svg)
+![Strict passes, median tool calls and prompt tokens at one, three and seven hops](evals/workflows/results.svg)
+
+For long-running agents, keep the dependency map outside the conversation. After a handoff, the next worker can query `impact` and check the affected jobs live instead of rediscovering each link. Validate the final command before execution: this test measured dependency depth, not unattended uptime.
 
 [Method and failure cases](evals/workflows/) · [36 trial traces](evals/workflows/trials.jsonl) · [Reproduce the report](evals/workflows/report.py)
 
