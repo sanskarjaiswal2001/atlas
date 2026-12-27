@@ -31,6 +31,20 @@ def serve(path):
         """Find declared dependencies. Check known, limits, evidence and freshness."""
         return Graph(path).query('deps', target, depth)
 
+    snapshot = Path(path).with_name('graph.json')
+    if Path(path).name == 'context.sqlite' and snapshot.is_file():
+        @server.tool(annotations=read)
+        def topology(target: str) -> dict:
+            """Snapshot status and Docker network membership by exact ID. Not observed traffic."""
+            data = json.loads(snapshot.read_text())
+            nearby = {target}
+            for edge in data['edges']:
+                ends = {edge['source'], edge['target']}
+                if edge['kind'] == 'member' and target in ends:
+                    nearby.update(ends)
+            return dict(updated=data['updated'], warnings=data['warnings'],
+                        nodes=[n for n in data['nodes'] if n['id'] in nearby])
+
     server.run(transport='stdio')
 
 

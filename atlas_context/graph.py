@@ -47,6 +47,14 @@ def project(kind, key, data):
                 if dep not in services:
                     raise ValueError('undeclared dependency')
                 edges.add((ref(service), target))
+    elif kind == 'snapshot':
+        nodes.update(entity(n['id']) for n in data['nodes'])
+        for link in data['edges']:
+            a, b = link['source'], link['target']
+            if a not in nodes or b not in nodes or link['kind'] not in ('member', 'depends'):
+                raise ValueError('invalid snapshot edge')
+            if link['kind'] == 'depends':
+                edges.add((a, b))
     elif kind == 'facts':
         if set(data) != {'facts'} or not isinstance(data['facts'], list):
             raise ValueError('expected facts array')

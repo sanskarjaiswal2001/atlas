@@ -10,6 +10,7 @@ description = "Local dependency context for agent harnesses"
 readme = "README.md"
 
 [project.optional-dependencies]
+live = ["PyYAML>=6"]
 mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]

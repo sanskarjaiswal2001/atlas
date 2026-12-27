@@ -113,4 +113,18 @@ Run the optional evaluator from the checkout; Atlas itself does not call a model
 
 The evaluator looks for one literal ID, qualified name or unique alias before sending a request to loopback. Unknown or colliding aliases and invalid literal hop limits abstain locally; direction and phrasing such as “immediately” still depend on the model. It may also abstain on a question that mentions a second entity only as context. These are synthetic routing checks, not a general accuracy or safety estimate.
 
-**Scope:** declared links only. Atlas does not observe traffic, infer undeclared dependencies, track runtime health or guarantee an outage. Compose conditions and optionality are not modelled. Failed refreshes leave previous data in place. Inspect timestamps and confirm live state independently.
+**Scope:** dependency queries use declarations, not traffic. Neither network membership nor a dependency guarantees an outage. Compose conditions and optionality are not modelled. Verify timestamps, coverage and live state before acting.
+
+## Private Docker map (optional, from a source checkout)
+
+Install `pip install '.[live,mcp]'`. Keep a private `~/.local/state/atlas/projects.json` outside the checkout mapping trusted Compose project names to ordered paths, e.g. `{"demo":["/srv/demo/compose.yaml"]}`. Use `{}` for runtime membership only. Protect the directory with mode 0700. Run from the checkout:
+
+```sh
+umask 077
+python -c 'from atlas_context.snapshot import sync; sync()'
+python -c 'from atlas_context.web import run; run()'
+```
+
+Open `http://127.0.0.1:8097/`. No built-in authentication: keep it private. Schedule only the first command every minute on a trusted Docker host. For optional Hermes discovery, pass `hermes=Path.home()/'.hermes'` to `sync` after importing `Path` from `pathlib`. This adds profile IDs, enabled MCP server names and scheduled agent job IDs, not prompts, credentials or commands. These links describe configuration, not observed usage. Connect an MCP client to `atlas --db /absolute/path/to/context.sqlite serve` using the state directory above for search, impact, deps and topology.
+
+The collector groups running replicas by project/service, unions their network memberships and reports the worst sampled status. Configured-only services in active projects are not necessarily running. Only attached networks are shown. Simple YAML `depends_on` declarations are combined across approved files; this is not the full Compose renderer. Includes, extends and unsupported tags may yield warnings and missing edges. Check `topology` warnings and `updated` before trusting negative results. A failed collection can leave the previous snapshot visible. Only dependency edges go into traversal; network membership and status live in the current JSON view.
