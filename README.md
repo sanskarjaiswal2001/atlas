@@ -44,6 +44,20 @@ An **ontology** is the vocabulary behind the map. It defines what each object is
 
 ## Agent benchmark
 
+### Time to the same answer
+
+**Seven hops: 7.54 seconds with Atlas vs 25.07 seconds with one-hop tools and a skill.** Both found the same affected jobs and checked every status. Atlas returns the downstream jobs in one call instead of making the agent follow each link.
+
+![Median seconds to a verified answer at one, three and seven hops](evals/workflows/timing.svg)
+
+Across 12 matched reviews, Atlas took **100.0 seconds** in total versus **182.8 seconds** for one-hop tools (45% less time). One-hop tools were fastest for a single hop. A custom recursive tool was fastest overall at **93.4 seconds**. Atlas gives agents that traversal without writing a custom tool for each graph.
+
+All 36 reviews passed. We used GPT-6.3-Astra with low reasoning effort, three synthetic workflows of four reviews each, rotating tool order and retaining history within each workflow. Each depth has four observations per setup. Wall time includes model calls, tool execution, retries and Atlas graph setup. The fourth review injects a transient status failure.
+
+[Traces](evals/workflows/timing.jsonl) · [Runner](evals/workflows/timing.py) (choose a fresh output path to rerun) · [Report and chart](evals/workflows/timing_report.py)
+
+### Long-running reviews
+
 **Atlas completed 108/108 change reviews with 55.2% fewer tool calls and 73.5% fewer prompt tokens** than batched one-hop lookups. All three setups passed every review. Atlas matched a hand-written recursive tool without requiring the agent developer to implement the traversal.
 
 ![Prompt tokens across 108 reviews: one-hop 875,745, custom recursive 232,423, Atlas 232,423](evals/workflows/rolling.svg)

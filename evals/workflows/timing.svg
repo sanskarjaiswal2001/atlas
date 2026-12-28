@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 310">
+<title>Median seconds to a verified answer by dependency depth</title>
+<rect width="820" height="310" fill="#11171b" rx="12"/>
+<g font-family="sans-serif" font-size="17" fill="#eef2f4">
+<circle cx="118" cy="31" r="6" fill="#aabacc"/>
+<text x="132" y="37">One hop per call</text>
+<circle cx="348" cy="31" r="6" fill="#ecb66f"/>
+<text x="362" y="37">Custom traversal</text>
+<circle cx="578" cy="31" r="6" fill="#58daba"/>
+<text x="592" y="37">Atlas</text>
+<text x="22" y="92">1 hop</text>
+<rect x="112" y="65" width="171.59" height="11" fill="#aabacc"/>
+<text x="293.59" y="76">7.05s</text>
+<rect x="112" y="87" width="196.54" height="11" fill="#ecb66f"/>
+<text x="318.54" y="98">8.08s</text>
+<rect x="112" y="109" width="232.02" height="11" fill="#58daba"/>
+<text x="354.02" y="120">9.53s</text>
+<text x="22" y="176">3 hops</text>
+<rect x="112" y="149" width="322.37" height="11" fill="#aabacc"/>
+<text x="444.37" y="160">13.25s</text>
+<rect x="112" y="171" width="163.37" height="11" fill="#ecb66f"/>
+<text x="285.37" y="182">6.71s</text>
+<rect x="112" y="193" width="203.67" height="11" fill="#58daba"/>
+<text x="325.67" y="204">8.37s</text>
+<text x="22" y="260">7 hops</text>
+<rect x="112" y="233" width="610.00" height="11" fill="#aabacc"/>
+<text x="732.00" y="244">25.07s</text>
+<rect x="112" y="255" width="174.42" height="11" fill="#ecb66f"/>
+<text x="296.42" y="266">7.17s</text>
+<rect x="112" y="277" width="183.58" height="11" fill="#58daba"/>
+<text x="305.58" y="288">7.54s</text>
+</g></svg>
