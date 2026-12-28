@@ -61,3 +61,6 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
                 result = await call('impact', target='svc:demo/db', depth=1)
                 self.assertEqual([h['id'] for h in result['hits']], ['svc:demo/worker'])
                 self.assertEqual(result['evidence']['compose:demo']['revision'], 2)
+                result = await call('impact', target='svc:demo/db', since=1)
+                self.assertEqual(result['revision'], 2)
+                self.assertIn('svc:demo/api', [h['id'] for h in result['delta']['removed']])

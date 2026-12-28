@@ -90,11 +90,12 @@ def ingest(path, kind, key, data):
 
 class Graph:
     def __init__(self, path, revision=None, *, now=None):
+        self.path = Path(path).resolve()
         self.nodes = set()
         self.sources = {}
         self.forward = defaultdict(lambda: defaultdict(list))
         self.reverse = defaultdict(lambda: defaultdict(list))
-        uri = Path(path).resolve().as_uri() + '?mode=ro'
+        uri = self.path.as_uri() + '?mode=ro'
         with closing(sqlite3.connect(uri, uri=True)) as db:
             if revision is not None and not db.execute('SELECT 1 FROM revisions WHERE id=?', (revision,)).fetchone():
                 raise ValueError('unknown revision')
@@ -108,6 +109,7 @@ class Graph:
                 for a, b in doc['edges']:
                     self.forward[a][b].append(source)
                     self.reverse[b][a].append(source)
+        self.revision = max((v['revision'] for v in self.sources.values()), default=0)
         self._source_ages = self._assess_source_ages(now) if revision is None else None
 
     def _assess_source_ages(self, now):
@@ -142,7 +144,7 @@ class Graph:
         hits = sorted(x for x in self.nodes if text.lower() in x.lower())
         return dict(matches=hits[:100], truncated=len(hits) > 100, freshness=self._freshness())
 
-    def query(self, direction, target, depth=4):
+    def query(self, direction, target, depth=4, since=None):
         entity(target)
         if not 1 <= depth <= 12 or direction not in ('impact', 'deps'):
             raise ValueError('use impact or deps and depth 1..12')
@@ -167,7 +169,33 @@ class Graph:
                 used.update(sources)
                 hits.append(dict(id=other, via=node, hops=level + 1, sources=sources))
                 queue.append((other, level + 1))
-        return dict(target=target, known=target in self.nodes, direction=direction,
+        result = dict(target=target, known=target in self.nodes, direction=direction,
+                      revision=self.revision,
                     hits=hits, truncated=truncated, depth_limited=depth_limited,
                     evidence={k: self.sources[k] for k in sorted(used)},
                     freshness=self._freshness(used))
+        if since is not None:
+            if type(since) is not int or not 1 <= since <= self.revision:
+                raise ValueError('since must be a positive revision no later than the current snapshot')
+            before = Graph(self.path, since).query(direction, target, depth)
+            result['delta'] = self._delta(before, result)
+        return result
+
+    @staticmethod
+    def _delta(before, after):
+        """Compare returned paths only when both traversals are complete."""
+        issues = []
+        for side, view in [('before', before), ('after', after)]:
+            if not view['known']:
+                issues.append(side + ':unknown')
+            for flag in ('truncated', 'depth_limited'):
+                if view[flag]:
+                    issues.append(side + ':' + flag)
+        delta = dict(since=before['revision'], complete=not issues, issues=issues)
+        if not issues:
+            old, new = ({h['id']: h for h in view['hits']} for view in (before, after))
+            delta.update(added=[new[k] for k in sorted(new.keys() - old.keys())],
+                         removed=[old[k] for k in sorted(old.keys() - new.keys())],
+                         changed=[dict(before=old[k], after=new[k])
+                                  for k in sorted(old.keys() & new.keys()) if old[k] != new[k]])
+        return delta

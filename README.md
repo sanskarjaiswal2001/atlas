@@ -108,6 +108,16 @@ atlas --db demo.sqlite sources
 
 The first query returns **API and worker** at one hop, **search and daily** at two, then **planner** at three. Follow `via` back to the target for one shortest explanation. Each step names the sources that support that edge. The second query returns only `tool:search`.
 
+## Resume a paused run
+
+Save the top-level `revision` from `impact` or `deps`. When the agent resumes, check what changed before acting on its old plan:
+
+```sh
+atlas --db demo.sqlite impact svc:demo/db --since 1
+```
+
+Use the same database, target, direction and depth. MCP accepts `since` too. A complete `delta` lists added and removed hits, plus before/after paths for changed hits. If either traversal was cut short or the target was unknown, Atlas returns `complete: false` with reasons instead of guessing. Check current freshness separately: unchanged paths don't guarantee live services.
+
 ## Reference
 
 **Scope:** dependency queries use declarations, not traffic. Neither network membership nor a dependency guarantees an outage. Compose conditions and optionality are not modelled. Verify timestamps, coverage and live state before acting.

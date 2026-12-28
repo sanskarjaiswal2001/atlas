@@ -22,14 +22,14 @@ def serve(path):
         return Graph(path).search(text)
 
     @server.tool(annotations=read)
-    def impact(target: str, depth: int = 4) -> dict:
-        """Declared dependents, not a safety verdict. Check known, limits, evidence and freshness."""
-        return Graph(path).query('impact', target, depth)
+    def impact(target: str, depth: int = 4, since: int | None = None) -> dict:
+        """Declared dependents, not a safety verdict. Use since to compare a saved revision. Check known, limits, evidence and freshness."""
+        return Graph(path).query('impact', target, depth, since=since)
 
     @server.tool(annotations=read)
-    def deps(target: str, depth: int = 4) -> dict:
-        """Find declared dependencies. Check known, limits, evidence and freshness."""
-        return Graph(path).query('deps', target, depth)
+    def deps(target: str, depth: int = 4, since: int | None = None) -> dict:
+        """Find declared dependencies. Use since to compare a saved revision. Check known, limits, evidence and freshness."""
+        return Graph(path).query('deps', target, depth, since=since)
 
     snapshot = Path(path).with_name('graph.json')
     if Path(path).name == 'context.sqlite' and snapshot.is_file():
@@ -67,6 +67,7 @@ def main():
         elif cmd != 'sources':
             p.add_argument('target')
             p.add_argument('--depth', type=int, default=4)
+            p.add_argument('--since', type=int, help='compare paths with a saved graph revision')
     sub.add_parser('serve', help='read-only MCP over stdio')
     a = parser.parse_args()
     try:
@@ -95,7 +96,7 @@ def main():
             elif a.cmd == 'search':
                 result = graph.search(a.text)
             else:
-                result = graph.query(a.cmd, a.target, a.depth)
+                result = graph.query(a.cmd, a.target, a.depth, since=a.since)
         print(json.dumps(result, separators=(',', ':')))
     except (ValueError, OSError, sqlite3.Error, ImportError) as exc:
         parser.error(str(exc))
