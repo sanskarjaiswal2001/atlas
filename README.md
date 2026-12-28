@@ -3,6 +3,8 @@
 <h1 align="center">Project Atlas</h1>
 <p align="center"><strong>Before you restart a database, see which agents and jobs depend on it.</strong></p>
 
+[Try a fresh-agent handoff and automate change reviews](docs/reviews.md).
+
 Project Atlas turns Docker Compose services, AI tools and scheduled jobs into a local dependency graph. Explore it in a dashboard, query it as JSON or give an agent read-only access over MCP. The graph lives in SQLite.
 
 **Index** · [Example](#one-database-two-paths-to-check) · [Ontology](#ontology) · [Comparison](#how-it-compares) · [Agent benchmark](#agent-benchmark) · [Quickstart](#quickstart) · [Reference](#reference) · [Dashboard](#dashboard)
