@@ -8,6 +8,7 @@ version = "0.1.0"
 requires-python = ">=3.10"
 description = "Local dependency context for agent harnesses"
 readme = "README.md"
+license = {file = "LICENSE"}
 
 [project.optional-dependencies]
 live = ["PyYAML>=6"]

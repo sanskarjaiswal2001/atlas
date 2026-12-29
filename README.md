@@ -253,3 +253,12 @@ Open `http://127.0.0.1:8097/`. No built-in authentication: keep it private. Sche
 The collector groups running replicas by project/service, unions their network memberships and reports the worst sampled status. Configured-only services in active projects are not necessarily running. Only attached networks are shown. Simple YAML `depends_on` declarations are combined across approved files; this is not the full Compose renderer. Includes, extends and unsupported tags may yield warnings and missing edges. Check `topology` warnings and `updated` before trusting negative results. A failed collection can leave the previous snapshot visible. Only dependency edges go into traversal; network membership and status live in the current JSON view.
 
 </details>
+
+## License
+
+Project Atlas is source-available under the [Sustainable Use License 1.0](LICENSE).
+You can use and modify Atlas for your own internal business purposes or for
+personal or non-commercial use. You may share copies or forks only free of
+charge for non-commercial purposes. Keep the notices, include the license
+and clearly identify changes. Selling Atlas or charging for hosted access
+requires separate permission from Sanskar Jaiswal.
