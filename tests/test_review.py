@@ -26,7 +26,9 @@ class ReviewTests(unittest.TestCase):
 
     def test_uncertain(self):
         for path, value in [('known', False), ('truncated', True), ('depth_limited', True),
-                            ('revision', True), ('delta.since', 3), ('delta.since', 0),
+                            ('revision', True), ('evidence', {}), ('evidence.facts:one', None),
+            ('evidence.facts:one.revision', 3), ('evidence.facts:one.checked_utc', 'bad'),
+            ('freshness.max_age_seconds', False), ('delta.since', 3), ('delta.since', 0),
                             ('delta.complete', False), ('delta.issues', ['missing']),
                             ('delta.added', {}), ('delta.changed', [None]),
                             ('freshness.stale_source_count', 1), ('freshness.unknown_age_source_count', 1),

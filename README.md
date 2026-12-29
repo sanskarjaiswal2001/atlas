@@ -118,7 +118,7 @@ Save the top-level `revision` from `impact` or `deps`. When the agent resumes, c
 atlas --db demo.sqlite impact svc:demo/db --since 1
 ```
 
-Use the same database, target, direction and depth. MCP accepts `since` too. A complete `delta` lists added and removed hits, plus before/after paths for changed hits. If either traversal was cut short or the target was unknown, Atlas returns `complete: false` with reasons instead of guessing. Check current freshness separately: unchanged paths don't guarantee live services.
+Use the same database, target, direction and depth. MCP accepts `since` too. A complete `delta` lists added and removed hits, plus before/after records for hits whose immediate predecessor, hop count or supporting sources changed. It compares one shortest explanation per ID, not every edge. If either traversal was cut short or the target was unknown, Atlas returns `complete: false` with reasons instead of guessing. Check current freshness separately: unchanged paths don't guarantee live services.
 
 ## Reference
 

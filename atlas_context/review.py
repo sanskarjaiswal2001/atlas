@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Dict, List
+
+from .graph import MAX_SOURCE_AGE_SECONDS
 
 
 def assess(result: Any) -> Dict[str, Any]:
@@ -41,6 +44,8 @@ def assess(result: Any) -> Dict[str, Any]:
         for k in ('stale_source_count', 'unknown_age_source_count')
     ) or fresh.get('stale_evidence') != [] or fresh.get('unknown_age_evidence') != []:
         reasons.append('missing or uncertain freshness')
+    elif type(fresh.get('max_age_seconds')) is not int or fresh['max_age_seconds'] != MAX_SOURCE_AGE_SECONDS:
+        reasons.append('invalid freshness threshold')
     delta = result.get('delta')
     if not isinstance(delta, dict):
         return {'status': 'unknown', 'reasons': reasons + ['missing delta']}
@@ -68,5 +73,17 @@ def assess(result: Any) -> Dict[str, Any]:
         reasons.append('invalid changes')
     if reasons:
         return {'status': 'unknown', 'reasons': reasons}
+    evidence = result['evidence']
+    used = {s for row in result['hits'] for s in row['sources']}
+    if set(evidence) != used:
+        return {'status': 'unknown', 'reasons': ['inconsistent evidence']}
+    for meta in evidence.values():
+        if (not isinstance(meta, dict) or type(meta.get('revision')) is not int
+                or not 1 <= meta['revision'] <= revision):
+            return {'status': 'unknown', 'reasons': ['invalid evidence revision']}
+        try:
+            datetime.strptime(meta.get('checked_utc'), '%Y-%m-%d %H:%M:%S')
+        except (TypeError, ValueError):
+            return {'status': 'unknown', 'reasons': ['invalid evidence timestamp']}
     changed = any(delta[k] for k in ('added', 'removed', 'changed'))
     return {'status': 'changed' if changed else 'unchanged', 'reasons': []}
